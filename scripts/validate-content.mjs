@@ -155,6 +155,64 @@ if (existsSync(appHeaderPath)) {
   }
 }
 
+// ---------- SEO 与结构化数据防复发断言 ----------
+const robotsPath = join(root, 'public/robots.txt')
+if (!existsSync(robotsPath)) {
+  fail('缺少 SEO 文件: public/robots.txt')
+} else {
+  const robotsTxt = readFileSync(robotsPath, 'utf8')
+  if (!robotsTxt.includes('Sitemap: https://why.igcse.xyz/sitemap.xml')) {
+    fail('public/robots.txt 必须声明 Sitemap: https://why.igcse.xyz/sitemap.xml')
+  }
+}
+
+const sitemapPath = join(root, 'public/sitemap.xml')
+if (!existsSync(sitemapPath)) {
+  fail('缺少 SEO 文件: public/sitemap.xml')
+} else {
+  const sitemapXml = readFileSync(sitemapPath, 'utf8')
+  if (!sitemapXml.includes('<loc>https://why.igcse.xyz/</loc>')) {
+    fail('public/sitemap.xml 必须收录主页 https://why.igcse.xyz/')
+  }
+  for (const { issue } of issues) {
+    if (issue.status === 'published' && !sitemapXml.includes(`#/issue/${issue.slug}`)) {
+      fail(`public/sitemap.xml 漏收已发布专题: #/issue/${issue.slug}`)
+    }
+  }
+}
+
+const indexHtmlPath = join(root, 'index.html')
+if (!existsSync(indexHtmlPath)) {
+  fail('缺少入口文件: index.html')
+} else {
+  const html = readFileSync(indexHtmlPath, 'utf8')
+  const requiredMetaPatterns = [
+    { name: 'meta description', re: /<meta[^>]+name=["']description["'][^>]*>/i },
+    { name: 'canonical link', re: /<link[^>]+rel=["']canonical["'][^>]+href=["']https:\/\/why\.igcse\.xyz\/["'][^>]*>/i },
+    { name: 'og:title', re: /<meta[^>]+property=["']og:title["'][^>]*>/i },
+    { name: 'og:description', re: /<meta[^>]+property=["']og:description["'][^>]*>/i },
+    { name: 'og:url', re: /<meta[^>]+property=["']og:url["'][^>]+content=["']https:\/\/why\.igcse\.xyz\/["'][^>]*>/i },
+  ]
+  for (const { name, re } of requiredMetaPatterns) {
+    if (!re.test(html)) fail(`index.html 缺少或未规范配置 ${name}`)
+  }
+
+  const ldMatch = html.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i)
+  if (!ldMatch) {
+    fail('index.html 缺少 <script type="application/ld+json"> 结构化数据')
+  } else {
+    try {
+      const ld = JSON.parse(ldMatch[1])
+      const graph = Array.isArray(ld['@graph']) ? ld['@graph'] : [ld]
+      const types = new Set(graph.flatMap((n) => (Array.isArray(n['@type']) ? n['@type'] : [n['@type']])))
+      if (!types.has('WebSite')) fail('index.html JSON-LD 缺少 @type: WebSite')
+      if (!types.has('LearningResource')) fail('index.html JSON-LD 缺少 @type: LearningResource')
+    } catch (e) {
+      fail(`index.html JSON-LD 无法解析为合法 JSON: ${e.message}`)
+    }
+  }
+}
+
 // ---------- 输出 ----------
 if (problems.length) {
   console.error(`\n❌ 内容校验未通过（${problems.length} 个问题）:\n`)
@@ -164,5 +222,5 @@ if (problems.length) {
 } else {
   const nIssues = issues.length
   const nPoints = pointIds.size
-  console.log(`✅ 内容与生态层级校验通过: ${nIssues} 期 · ${nPoints} 个知识点 · 顶栏 sticky & 浮层 z-index >= 100000`)
+  console.log(`✅ 内容、生态层级与 SEO 结构化校验通过: ${nIssues} 期 · ${nPoints} 个知识点 · 顶栏 sticky & 浮层 z-index >= 100000 · robots/sitemap/JSON-LD 就绪`)
 }
