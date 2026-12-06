@@ -213,15 +213,20 @@ if (!existsSync(indexHtmlPath)) {
   }
 }
 
-// ---------- 3D WebGL 显存安全疫苗静态断言 ----------
+// ---------- 3D WebGL 显存安全疫苗与第 8 期动力学断言 ----------
+const flightDynPath = join(root, 'src/utils/flightDynamics.ts')
+if (!existsSync(flightDynPath)) {
+  fail('缺少第 8 期简化飞行动力学内核: src/utils/flightDynamics.ts')
+}
+
 const j20DemoPath = join(root, 'src/blocks/J20Aero3DDemo.vue')
 if (!existsSync(j20DemoPath)) {
   fail('缺少 3D 交互组件: src/blocks/J20Aero3DDemo.vue')
 } else {
   const j20Src = readFileSync(j20DemoPath, 'utf8')
-  for (const token of ['devicePixelRatio', 'cancelAnimationFrame', '.dispose()']) {
+  for (const token of ['RoomEnvironment', '不代表真实机型性能或操作数据', 'devicePixelRatio', 'cancelAnimationFrame', '.dispose()']) {
     if (!j20Src.includes(token)) {
-      fail(`src/blocks/J20Aero3DDemo.vue 缺少显存安全疫苗关键字: ${token}`)
+      fail(`src/blocks/J20Aero3DDemo.vue 缺少关键教学/显存疫苗标识: ${token}`)
     }
   }
 }
