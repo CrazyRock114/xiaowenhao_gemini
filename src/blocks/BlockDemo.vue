@@ -5,6 +5,8 @@ import BrainExplorerDemo from './BrainExplorerDemo.vue'
 import ImmuneDefenseDemo from './ImmuneDefenseDemo.vue'
 import ElectrolyzedWaterDemo from './ElectrolyzedWaterDemo.vue'
 import AmmoniaDiffusionDemo from './AmmoniaDiffusionDemo.vue'
+import ScopeOpticsDemo from './ScopeOpticsDemo.vue'
+import J20Aero3DDemo from './J20Aero3DDemo.vue'
 
 const props = defineProps<{
   block: any
@@ -19,5 +21,7 @@ const demoName = computed(() => props.block?.demo)
   <BrainExplorerDemo v-else-if="demoName === 'brain-explorer'" :block="block" :issue-id="issueId" />
   <ElectrolyzedWaterDemo v-else-if="demoName === 'electrolyzed-water'" :block="block" :issue-id="issueId" />
   <AmmoniaDiffusionDemo v-else-if="demoName === 'ammonia-diffusion'" :block="block" :issue-id="issueId" />
+  <ScopeOpticsDemo v-else-if="demoName === 'scope-optics'" :block="block" :issue-id="issueId" />
+  <J20Aero3DDemo v-else-if="demoName === 'j20-aero-3d'" :block="block" :issue-id="issueId" />
   <FermentationDemo v-else :block="block" :issue-id="issueId" />
 </template>

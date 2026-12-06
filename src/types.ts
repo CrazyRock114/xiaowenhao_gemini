@@ -62,7 +62,7 @@ export type Block =
       safety: string[]
       observe: string[]
     }
-  | { id: string; type: 'demo'; demo: 'fermentation' | 'brain-explorer' | 'immune-defense' | 'electrolyzed-water' | 'ammonia-diffusion'; title?: string; instruction?: string }
+  | { id: string; type: 'demo'; demo: 'fermentation' | 'brain-explorer' | 'immune-defense' | 'electrolyzed-water' | 'ammonia-diffusion' | 'scope-optics' | 'j20-aero-3d'; title?: string; instruction?: string }
   | {
       id: string
       type: 'open-question'

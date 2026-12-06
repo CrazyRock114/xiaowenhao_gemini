@@ -1193,6 +1193,354 @@
           "url": "https://www.igcse.xyz/practical"
         }
       ]
+    },
+    {
+      "id": "rectilinear-light",
+      "name": "光沿直线传播",
+      "en": "Rectilinear Propagation of Light",
+      "ipa": "/ˌrektɪˈlɪniər ˌprɑːpəˈɡeɪʃn əv laɪt/",
+      "emoji": "📏",
+      "domain": "matter",
+      "summary": "光在均匀空气里像一支拉得笔直的激光箭，这是「两点/三点一线」瞄准原理的物理基石。",
+      "summaryEn": "Light travels in straight lines through a uniform medium, forming the geometric foundation of line-of-sight aiming.",
+      "explain": {
+        "basic": "在干净均匀的空气里，光线从不拐弯抹角，永远笔直向前飞！所以只要把眼睛、准星十字中心和远处的软靶排在同一条直线上，就说明瞄准方向笔直对准了目标。",
+        "advanced": "在各向同性的均匀透明介质中，光沿最短光程路径做直线传播（费马原理的特例）。机械照门-准星与空筒十字瞄准器正是利用光的直线传播建立共线几何参考轴。"
+      },
+      "explainEn": {
+        "basic": "In clear air, light zooms straight like a laser beam—never curving around corners! Lining up your eye, crosshair, and target works because light travels straight.",
+        "advanced": "In a homogeneous isotropic medium, light propagates along straight rays, enabling geometric collinear alignment between eye, reticle, and target."
+      },
+      "relatedIds": ["convex-lens-refraction", "reticle-parallax"],
+      "issueIds": ["issue-007"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 光的折射",
+          "title": "剑桥 0625 光线传播、反射与折射定律",
+          "desc": "从光沿直线传播过渡到介质交界面的折射偏折",
+          "url": "https://www.igcse.xyz/lesson/0625/3-2-2-refraction"
+        }
+      ]
+    },
+    {
+      "id": "convex-lens-refraction",
+      "name": "凸透镜折射与焦点",
+      "en": "Convex Lens & Focal Point",
+      "ipa": "/ˈkɑːnveks lenz ænd ˈfoʊkl pɔɪnt/",
+      "emoji": "🔍",
+      "domain": "matter",
+      "summary": "中间厚边缘薄的凸透镜让平行光线折射汇聚到焦点 F，过光心光线不变；严禁直视太阳！",
+      "summaryEn": "A converging lens thicker in the middle bends parallel rays to meet at the principal focus F, while rays through the optical centre continue undeviated.",
+      "explain": {
+        "basic": "凸透镜就像一块中间胖、边上瘦的神奇透明玻璃！光线穿过它时会发生「折射」转弯：平行飞来的光线全都会乖乖聚到一个闪亮的小点——焦点 F；而正好穿过正中心（光心）的光线直走不拐弯。切记：绝对不能拿凸透镜或瞄准镜看太阳，聚光会瞬间烫伤眼睛！",
+        "advanced": "凸透镜（会聚透镜）利用光在空气与玻璃界面折射率差（斯涅尔定律）使光线向主光轴偏折。几何光学两条核心特光线：① 平行于主光轴的入射光线经折射后必过焦点 F；② 通过光心 O 的光线传播方向不变。物距 u > 2f 时成倒立缩小实像，u < f 时成正立放大虚像。"
+      },
+      "explainEn": {
+        "basic": "A magnifying glass is a convex lens! Parallel light rays bend inward to meet at a single focal point F—which is why you must NEVER point any lens at the Sun!",
+        "advanced": "A converging lens refracts paraxial rays through principal focus F (Snell's Law) while central rays pass straight through the optical centre."
+      },
+      "relatedIds": ["rectilinear-light", "objective-eyepiece", "erecting-optics"],
+      "issueIds": ["issue-007"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 凸透镜光路",
+          "title": "剑桥 0625 薄凸透镜光路作图与成像规律",
+          "desc": "亲手拖动蜡烛与焦点 F，验证平行光过焦点、过光心不变的作图铁律",
+          "url": "https://www.igcse.xyz/lesson/0625/3-2-lenses"
+        }
+      ]
+    },
+    {
+      "id": "objective-eyepiece",
+      "name": "物镜与目镜放大",
+      "en": "Objective & Eyepiece Magnification",
+      "ipa": "/əbˈdʒektɪv ænd ˈaɪpiːs ˌmæɡnɪfɪˈkeɪʃn/",
+      "emoji": "🔭",
+      "domain": "tech",
+      "summary": "前端物镜先聚光成实像，后端目镜再像放大镜一样把实像放大，放大倍率 M = f₀ / fₑ。",
+      "summaryEn": "The front objective lens forms a real image of a distant target, and the rear eyepiece magnifies it like a loupe, giving angular magnification M = f₀ / fₑ.",
+      "explain": {
+        "basic": "真光学瞄准镜里至少有两位镜头大侠接力合作：冲在最前面、大嘴巴收集光线的叫「物镜」，它先把远处的气球靶聚成一个清晰的小像；贴近眼睛的叫「目镜」，它像一把强力放大镜，把那个小像再猛地放大送进眼睛！物镜焦距越长、目镜焦距越短，拉近的倍数就越大！",
+        "advanced": "开普勒式望远系统由长焦距凸物镜（焦距 f₀）与短焦距凸目镜（焦距 fₑ）共轴组成。远处目标近似平行光入射，在物镜焦平面形成实像；目镜将其作为虚像放大供人眼观察，系统角放大率满足 M = f₀ / fₑ。变倍瞄准镜通过机械移动中间变倍透镜组连续改变等效焦距比。"
+      },
+      "explainEn": {
+        "basic": "Two lenses team up! The big front objective lens gathers light into a crisp tiny picture, and the back eyepiece zooms in on it like a magnifying glass (M = f₀ / fₑ).",
+        "advanced": "A refracting optical scope pairs a long-focal-length objective (f₀) with a short-focal-length eyepiece (fₑ) to achieve angular magnification M = f₀ / fₑ."
+      },
+      "relatedIds": ["convex-lens-refraction", "erecting-optics", "fov-red-dot"],
+      "issueIds": ["issue-007"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 透镜应用",
+          "title": "凸透镜放大镜与望远镜光路专题",
+          "desc": "理解实像、虚像与角放大率 M = f₀ / fₑ 的物理意义",
+          "url": "https://www.igcse.xyz/lesson/0625/3-2-lenses"
+        }
+      ]
+    },
+    {
+      "id": "erecting-optics",
+      "name": "正像系统",
+      "en": "Erecting Lens & Prism",
+      "ipa": "/ɪˈrektɪŋ lenz ænd ˈprɪzəm/",
+      "emoji": "🔄",
+      "domain": "tech",
+      "summary": "两片凸透镜原本成倒立的像，瞄准镜靠中间的正像透镜或反射棱镜把上下左右全部翻正。",
+      "summaryEn": "An internal relay lens assembly or prism system that flips the inverted real image back upright for natural terrestrial aiming.",
+      "explain": {
+        "basic": "如果只拿两片凸透镜做望远镜（比如天文望远镜），看月亮星星倒过来没关系，但瞄准镜里如果气球倒挂在地上、向左移反而往右跑，那可就彻底乱套啦！所以真瞄准镜在肚子中间藏了一套「翻跟头小魔术师」——正像透镜或玻璃棱镜，把倒立画面再翻一个 180° 跟头，变回正正方方的世界！",
+        "advanced": "标准开普勒望远镜仅用两片凸透镜，最终成像上下左右完全倒置。瞄准镜与双筒望远镜需引入正像系统（Erector System）：瞄准镜多在镜筒中段采用双胶合中继正像透镜组（顺便兼任变倍与风偏/高低归零调节载体），而双筒望远镜常用全内反射普罗棱镜（Porro Prism）或屋脊棱镜实现紧凑翻正；伽利略式则用凸物镜 + 凹目镜直接成正像。"
+      },
+      "explainEn": {
+        "basic": "Two regular magnifying lenses flip the world upside down! A real scope hides an extra erecting lens or prism inside to flip the picture right-side up again.",
+        "advanced": "Relay erecting lenses or total-internal-reflection prisms invert the intermediate real image 180° to restore upright orientation."
+      },
+      "relatedIds": ["convex-lens-refraction", "objective-eyepiece", "reticle-parallax"],
+      "issueIds": ["issue-007"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 折射与全反射",
+          "title": "玻璃棱镜全内反射与光路翻转",
+          "desc": "了解双筒望远镜棱镜如何利用全内反射折叠光路并把画面翻正",
+          "url": "https://www.igcse.xyz/lesson/0625/3-2-2-refraction"
+        }
+      ]
+    },
+    {
+      "id": "reticle-parallax",
+      "name": "十字分划线与视差",
+      "en": "Reticle & Parallax",
+      "ipa": "/ˈretɪkl ænd ˈpærəlæks/",
+      "emoji": "🎯",
+      "domain": "tech",
+      "summary": "把精细十字线刻在实像所在的焦平面上，让目标和十字线重合在同一平面，减少歪头瞄偏（视差）。",
+      "summaryEn": "Fine crosshair markings placed directly at the scope's focal plane so the target image and reticle coincide, minimizing eye-shift parallax error.",
+      "explain": {
+        "basic": "试试伸出一根手指举在眼前，轮流闭左眼和右眼，你会发现手指相对远处的钟表「跳」来跳去——这就叫**视差**！真瞄准镜最聪明的绝招，是把十字分划线正好贴在目标实像落脚的平面上，这样就算脑袋稍微晃动一点点，十字中心依然牢牢粘在气球靶上不乱跑！",
+        "advanced": "分划线（Reticle）蚀刻在光学系统的第一焦平面（FFP）或第二焦平面（SFP）玻璃板上。当目标实像经调焦精准落在该焦平面时，目标像与十字线处于同一光学共轭面，人眼瞳孔在出瞳直径内轻微偏移不会引起相对位移，从而消除视差（Parallax Error）。"
+      },
+      "explainEn": {
+        "basic": "Hold up one finger and blink left then right—your finger seems to jump! That's parallax. Real scopes place the crosshair right on the image plane so it stays locked onto the target.",
+        "advanced": "Co-locating the etched reticle with the real image focal plane eliminates apparent target shift when the observer's eye moves slightly off-axis."
+      },
+      "relatedIds": ["rectilinear-light", "erecting-optics", "fov-red-dot"],
+      "issueIds": ["issue-007"],
+      "bridges": [
+        {
+          "target": "sky",
+          "badge": "🎯 G8 光学测量",
+          "title": "实验室读数视差误差（Parallax Error）消除",
+          "desc": "为什么读量筒和刻度尺时视线必须垂直于刻度面",
+          "url": "https://sky.igcse.xyz"
+        }
+      ]
+    },
+    {
+      "id": "fov-red-dot",
+      "name": "视场角与红点反射",
+      "en": "Field of View & Red Dot Sight",
+      "ipa": "/fiːld əv vjuː ænd red dɑːt saɪt/",
+      "emoji": "🔴",
+      "domain": "tech",
+      "summary": "放大倍率越高，能看到的周围范围（视场角）越窄且手抖越明显；红点瞄准镜不放大却能极速瞄准。",
+      "summaryEn": "Higher magnification narrows the angular Field of View (FOV) and amplifies hand shake; reflex red-dot sights use a semi-reflective mirror for rapid 1× aiming.",
+      "explain": {
+        "basic": "用瞄准镜把倍数从 1× 拧到 6× 时，远处的气球变大了，但旁边的草地和大树全跑出了圆圈外面——就像透过一根越来越细的吸管看世界，而且手轻轻一抖，画面就晃得像坐过山车！所以在近距离，还有一种不放大（1×）的「红点瞄准镜」：用一块半透明反光小镜片把一颗小红点投进视野，睁大双眼也能飞快瞄准！",
+        "advanced": "光学系统的真实视场角（True FOV）近似与放大倍率成反比：True FOV ≈ Apparent FOV / M，同时手部微小角抖动也被放大 M 倍。反射式红点瞄准镜（Reflex Sight）采用 1× 镀膜球面半透分束镜，将位于其焦点处的 LED 红点光线准直为平行光反射入眼，实现双眼睁开、超宽视野与低视差快速瞄准。"
+      },
+      "explainEn": {
+        "basic": "Zooming in makes the target huge, but shrinks how much scenery fits inside the circle and magnifies every tiny hand wobble! Red-dot sights skip zooming so you can aim super fast.",
+        "advanced": "Angular field of view scales inversely with magnification (FOV ∝ 1/M). Reflex red-dot sights collimate an LED reticle via a dichroic semi-reflective mirror for wide-FOV 1× aiming."
+      },
+      "relatedIds": ["objective-eyepiece", "reticle-parallax"],
+      "issueIds": ["issue-007"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 光的反射",
+          "title": "平面镜与球面镜反射成像规律",
+          "desc": "理解红点瞄准镜半透反射镜如何让红点看起来像浮在无穷远",
+          "url": "https://www.igcse.xyz/lesson/0625/3-2-2-refraction"
+        }
+      ]
+    },
+    {
+      "id": "all-moving-canards",
+      "name": "全动鸭翼",
+      "en": "All-moving Canards",
+      "ipa": "/ɔːl ˈmuːvɪŋ kəˈnɑːrdz/",
+      "emoji": "🦆",
+      "domain": "tech",
+      "summary": "装在歼-20 机头两侧、整片可绕轴偏转的小机翼，负责抬头俯仰、制造涡流升力与着陆气动刹车。",
+      "summaryEn": "Fully pivoting forward foreplanes mounted on the J-20's nose sides that generate pitch moments, vortex lift, and aerodynamic landing braking.",
+      "explain": {
+        "basic": "歼-20 机头两侧那两片可以灵活上下摆动的「小翅膀」，有个超级可爱的名字叫「全动鸭翼」！它可不是装饰品：起飞时它前缘往上翘、像杠杆一样把机头高高抬起；平时巡航它放平隐身；降落时它还能猛地往下扣，变成一对超强空气刹车！",
+        "advanced": "全动鸭翼（All-moving Canards）是鸭式布局战斗机的核心前翼操纵面。与传统尾翼在重心后方产生负升力配平不同，鸭翼位于重心前方，抬头时产生**正向升力**并与主翼共同托举机身，同时在飞控计算机控制下兼任俯仰配平、近距涡流发生器与着陆气动减速板。"
+      },
+      "explainEn": {
+        "basic": "Those two swiveling mini-wings near the J-20's nose are called canards! They pitch the nose up for takeoff, swirl lift-boosting vortices, and tip down as airbrakes when landing.",
+        "advanced": "Pivoting foreplanes ahead of the center of gravity providing positive-lift pitch trim, close-coupled vortex generation, and aerodynamic braking."
+      },
+      "relatedIds": ["vortex-lift", "aircraft-three-axes", "aerodynamic-braking"],
+      "issueIds": ["issue-008"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 力矩平衡",
+          "title": "剑桥 0625 杠杆原理与转动力矩（Moments）",
+          "desc": "理解前置鸭翼相对飞机重心产生的抬头与低头俯仰力矩",
+          "url": "https://www.igcse.xyz/lesson/0625/1-5-2-moments"
+        }
+      ]
+    },
+    {
+      "id": "vortex-lift",
+      "name": "近距耦合涡流升力",
+      "en": "Close-Coupled Vortex Lift",
+      "ipa": "/kloʊs ˈkʌpld ˈvɔːrteks lɪft/",
+      "emoji": "🌪️",
+      "domain": "matter",
+      "summary": "大迎角起飞或爬升时，鸭翼拉出高速旋转的低压漩涡扫过主翼上表面，吸住气流防失速并大幅增升。",
+      "summaryEn": "Spinning low-pressure airflow vortices shed from close-coupled canards sweep over the main delta wing, energizing the boundary layer to delay stall and boost lift.",
+      "explain": {
+        "basic": "飞机大角度抬头起飞时，普通机翼上面的气流很容易「脱轨」掉下来（失速）。可歼-20 的全动鸭翼离主翼很近，一抬头就会卷出两条像迷你龙卷风一样的旋转涡流，紧紧贴着主翼上表面呼啸而过——涡流中心气压超低，像吸盘一样把机翼往上吸，升力瞬间暴涨！",
+        "advanced": "歼-20 采用升力体边条鸭式近距耦合布局（Close-Coupled Canard-Delta）。大迎角飞行时，鸭翼与边条前缘诱导脱体形成强旋转低压涡流，向下游扫过三角主翼上表面。涡流不仅因核心低压直接贡献非线性涡流升力，更向主翼附面层注入高动能气流，显著延缓气流分离失速，赋予战机惊人的短距起飞与大迎角过失速机动能力。"
+      },
+      "explainEn": {
+        "basic": "When the J-20 noses up steeply, its canards spin twin mini-tornadoes across the main wings—creating low-pressure suction that keeps airflow stuck and boosts lift!",
+        "advanced": "High-energy low-pressure vortices shed by close-coupled canards re-energize the main delta wing boundary layer, delaying stall and generating nonlinear vortex lift."
+      },
+      "relatedIds": ["all-moving-canards", "aircraft-three-axes"],
+      "issueIds": ["issue-008"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 力与气流",
+          "title": "剑桥 0625 力的合成、升力与空气阻力",
+          "desc": "分析飞行中的重力、升力、推力与阻力四大基本力",
+          "url": "https://www.igcse.xyz/lesson/0625/1-5-forces"
+        }
+      ]
+    },
+    {
+      "id": "aircraft-three-axes",
+      "name": "飞机三轴控制",
+      "en": "Pitch, Roll & Yaw Axes",
+      "ipa": "/pɪtʃ roʊl ænd jɔː ˈæksiːz/",
+      "emoji": "🧭",
+      "domain": "tech",
+      "summary": "俯仰（抬头低头）、滚转（左右翻滚）与偏航（左右转弯）三个互相垂直的旋转轴，决定飞机一切空中姿态。",
+      "summaryEn": "Three mutually perpendicular rotational axes through an aircraft's center of gravity—pitch, roll, and yaw—govern all 3D aerial maneuvers.",
+      "explain": {
+        "basic": "汽车只能在地面前后开、左右拐，而天空中的飞机是 3D 自由舞者！穿过飞机重心有三条互相垂直的隐形转轴：① **俯仰（Pitch）**：机头上下点头；② **滚转（Roll）**：左右翅膀像风车一样翻滚；③ **偏航（Yaw）**：机头平着向左或向右摆头！",
+        "advanced": "任何刚体在三维空间的姿态变化均可分解为绕重心三正交轴的转动：横轴俯仰（Pitch，由鸭翼与后缘襟副翼协同控制）、纵轴滚转（Roll，由左右后缘襟副翼差动控制）、立轴偏航（Yaw，由全动外倾双垂尾同步偏转控制）。现代隐身战机依赖数字电传飞控系统（FBW）以每秒数百次频率实时解算三轴力矩。"
+      },
+      "explainEn": {
+        "basic": "Unlike cars, jets dance in 3D around three axes: Pitch (nose up/down), Roll (tilting wings side to side), and Yaw (swinging nose left/right)!",
+        "advanced": "Three orthogonal rotational degrees of freedom—pitch, roll, and yaw—regulated by aerodynamic control surfaces via digital fly-by-wire control laws."
+      },
+      "relatedIds": ["all-moving-canards", "flaperon-roll", "all-moving-v-tail"],
+      "issueIds": ["issue-008"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 转动力矩",
+          "title": "力臂与顺/逆时针力矩平衡专题",
+          "desc": "理解气动力乘以力臂如何在三轴上驱动机身旋转",
+          "url": "https://www.igcse.xyz/lesson/0625/1-5-2-moments"
+        }
+      ]
+    },
+    {
+      "id": "flaperon-roll",
+      "name": "襟副翼差动滚转",
+      "en": "Flaperon Differential Roll",
+      "ipa": "/ˈflæpərɑːn ˌdɪfəˈrenʃl roʊl/",
+      "emoji": "🔄",
+      "domain": "tech",
+      "summary": "左右主翼后缘的襟副翼一上一下反向偏转，造成左右升力差，瞬间产生滚转力矩让飞机翻滚。",
+      "summaryEn": "Asymmetric opposite deflection of left and right trailing-edge flaperons creates unequal wing lift, generating a rolling moment around the longitudinal axis.",
+      "explain": {
+        "basic": "想让歼-20 向左翻滚怎么办？左翅膀后缘的「襟副翼」往上翘（减少左侧升力，左翼下沉），右翅膀后缘的「襟副翼」往下压（增加右侧升力，右翼抬起）！两边一沉一抬，飞机就像游龙一样优雅地向左滚转起来！",
+        "advanced": "歼-20 无传统水平尾翼，主翼后缘采用兼具增升襟翼与滚转副翼功能的「襟副翼（Flaperons）」。反对称差动偏转时，上偏翼面减小弯度与有效迎角（升力减小），下偏翼面增大弯度（升力增大），两侧升力差 ΔL 乘以展向力臂形成强大滚转力矩。"
+      },
+      "explainEn": {
+        "basic": "To roll left, the left flaperon flips up (less lift) while the right flaperon pushes down (more lift)—tilting the jet smoothly like a soaring eagle!",
+        "advanced": "Opposite trailing-edge flaperon deflections create an asymmetric lift distribution across the wingspan, producing rapid roll angular acceleration."
+      },
+      "relatedIds": ["aircraft-three-axes", "all-moving-canards", "aerodynamic-braking"],
+      "issueIds": ["issue-008"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 力与力矩",
+          "title": "非平衡力与旋转力偶（Couple）物理原理",
+          "desc": "直观推导左右机翼升力差如何形成纯滚转力矩",
+          "url": "https://www.igcse.xyz/lesson/0625/1-5-2-moments"
+        }
+      ]
+    },
+    {
+      "id": "all-moving-v-tail",
+      "name": "全动外倾双垂尾",
+      "en": "All-moving Canted Vertical Tails",
+      "ipa": "/ɔːl ˈmuːvɪŋ ˈkæntɪd ˈvɜːrtɪkl teɪlz/",
+      "emoji": "🦈",
+      "domain": "tech",
+      "summary": "歼-20 尾部向外倾斜的 V 形双垂尾，整片可动：同步向左或向右偏转产生偏航力矩，且有利雷达隐身。",
+      "summaryEn": "Outward-canted, fully pivoting twin vertical stabilizers that deflect radar waves for stealth while generating strong yaw control moments.",
+      "explain": {
+        "basic": "普通客机的尾巴是一片直立的大尾鳍，而歼-20 尾巴上立着两片向外斜着长的「小鲨鱼鳍」——全动外倾双垂尾！斜着长可以把敌方雷达波弹向别处帮忙隐身；转弯时两片垂尾整片一起向左或向右摆，像大船的船舵一样把机头掰向目标方向！",
+        "advanced": "全动外倾双垂尾较传统固定垂尾+方向舵效率更高、迎风面积更小：向外倾斜约 25°~30° 可消除垂直角反射器效应以大幅降低侧向雷达散射截面（RCS）；偏航机动时双垂尾整片同步偏转，利用侧向气动力相对重心产生高效偏航力矩。"
+      },
+      "explainEn": {
+        "basic": "The J-20's twin slanted tail fins pivot like giant boat rudders to steer left or right, while their angled shape bounces radar beams away for stealth!",
+        "advanced": "Outward-canted all-moving twin fins minimize lateral radar cross-section while delivering high-authority yaw moments even at high angles of attack."
+      },
+      "relatedIds": ["aircraft-three-axes", "flaperon-roll"],
+      "issueIds": ["issue-008"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 力的作用",
+          "title": "作用力与反作用力（牛顿第三定律）",
+          "desc": "理解气流推尾舵向右时，机身如何获得向左偏航的力矩",
+          "url": "https://www.igcse.xyz/lesson/0625/1-5-forces"
+        }
+      ]
+    },
+    {
+      "id": "aerodynamic-braking",
+      "name": "气动减速与着陆刹车",
+      "en": "Aerodynamic Braking",
+      "ipa": "/ˌeroʊdaɪˈnæmɪk ˈbreɪkɪŋ/",
+      "emoji": "🛬",
+      "domain": "tech",
+      "summary": "战机高速接地滑跑时，靠大迎角机身、鸭翼大幅前缘下偏与襟副翼展开制造巨大空气阻力稳稳停下。",
+      "summaryEn": "Using high nose-up attitude, steep downward canard deflection, and deployed flaperons to maximize drag and decelerate smoothly after touchdown.",
+      "explain": {
+        "basic": "歼-20 降落碰地时速度还超过每小时 250 公里！光靠轮胎刹车会把轮胎磨冒烟。所以刚一接地，机头两片全动鸭翼立刻「啪」地大幅向下扣、后缘襟副翼也张开，把机身和舵面变成几面迎风大帆，让迎面空气狠狠帮忙踩刹车，再放出机尾减速伞稳稳停住！",
+        "advanced": "高速着陆滑跑段的气动减速（Aerodynamic Braking）通过大幅增大迎风投影面积与压差阻力实现：接地初期保持约 10°~13° 高仰角利用大面积三角翼与升力体迎风增阻，随后飞控指令全动鸭翼大幅前缘下偏（-35°~-45°）并协同后缘襟副翼展开充当分布式气动减速板，大幅减轻碳陶机轮刹车热负荷。"
+      },
+      "explainEn": {
+        "basic": "Landing at over 250 km/h is super fast! Right after touchdown, the J-20 tips its canards steeply downward and flares its flaps to catch the wind like giant airbrakes.",
+        "advanced": "High-drag aerodynamic deceleration combining high-alpha fuselage drag, steep negative canard deflection, and symmetrically deployed trailing-edge surfaces."
+      },
+      "relatedIds": ["all-moving-canards", "flaperon-roll"],
+      "issueIds": ["issue-008"],
+      "bridges": [
+        {
+          "target": "minimax",
+          "badge": "⚛️ 0625 空气阻力",
+          "title": "迎风面积、速度平方与空气阻力（Air Resistance）",
+          "desc": "为什么高速滑跑时气动刹车比低速时威力大得多",
+          "url": "https://www.igcse.xyz/lesson/0625/1-5-forces"
+        }
+      ]
     }
   ]
 }

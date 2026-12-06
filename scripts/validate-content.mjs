@@ -213,6 +213,19 @@ if (!existsSync(indexHtmlPath)) {
   }
 }
 
+// ---------- 3D WebGL 显存安全疫苗静态断言 ----------
+const j20DemoPath = join(root, 'src/blocks/J20Aero3DDemo.vue')
+if (!existsSync(j20DemoPath)) {
+  fail('缺少 3D 交互组件: src/blocks/J20Aero3DDemo.vue')
+} else {
+  const j20Src = readFileSync(j20DemoPath, 'utf8')
+  for (const token of ['devicePixelRatio', 'cancelAnimationFrame', '.dispose()']) {
+    if (!j20Src.includes(token)) {
+      fail(`src/blocks/J20Aero3DDemo.vue 缺少显存安全疫苗关键字: ${token}`)
+    }
+  }
+}
+
 // ---------- 输出 ----------
 if (problems.length) {
   console.error(`\n❌ 内容校验未通过（${problems.length} 个问题）:\n`)

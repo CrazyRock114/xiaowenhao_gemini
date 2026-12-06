@@ -221,7 +221,7 @@
             "required": ["id", "type", "demo"],
             "properties": {
               "id": { "type": "string" }, "type": { "const": "demo" },
-              "demo": { "enum": ["fermentation", "brain-explorer", "immune-defense", "electrolyzed-water", "ammonia-diffusion"] },
+              "demo": { "enum": ["fermentation", "brain-explorer", "immune-defense", "electrolyzed-water", "ammonia-diffusion", "scope-optics", "j20-aero-3d"] },
               "title": { "type": "string" },
               "instruction": { "type": "string" }
             }
