@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import type { Block } from '../types'
 
 const props = defineProps<{ block: Extract<Block, { type: 'match' }> }>()
@@ -23,10 +23,14 @@ function seededShuffle<T>(arr: T[], seed: number): T[] {
   return a
 }
 
-const lefts: Item[] = props.block.pairs.map((p, i) => ({ key: `L${i}`, text: p.left, emoji: p.emoji, pairIdx: i }))
-const rights: Item[] = seededShuffle(
-  props.block.pairs.map((p, i) => ({ key: `R${i}`, text: p.right, pairIdx: i })),
-  props.block.pairs.length * 7919 + 13,
+const lefts = computed<Item[]>(() =>
+  props.block.pairs.map((p, i) => ({ key: `L${i}`, text: p.left, emoji: p.emoji, pairIdx: i })),
+)
+const rights = computed<Item[]>(() =>
+  seededShuffle(
+    props.block.pairs.map((p, i) => ({ key: `R${i}`, text: p.right, pairIdx: i })),
+    props.block.pairs.length * 7919 + 13,
+  ),
 )
 
 const state = reactive({
@@ -34,6 +38,15 @@ const state = reactive({
   matched: new Set<number>(),
   wrongRight: null as string | null,
 })
+
+watch(
+  () => props.block,
+  () => {
+    state.matched.clear()
+    state.selectedLeft = null
+    state.wrongRight = null
+  },
+)
 
 const allDone = computed(() => state.matched.size === props.block.pairs.length)
 
@@ -45,7 +58,7 @@ function clickLeft(item: Item) {
 function clickRight(item: Item) {
   if (state.matched.has(item.pairIdx)) return
   if (!state.selectedLeft) return
-  const left = lefts.find((l) => l.key === state.selectedLeft)
+  const left = lefts.value.find((l) => l.key === state.selectedLeft)
   if (!left) return
   if (left.pairIdx === item.pairIdx) {
     state.matched.add(item.pairIdx)
@@ -100,7 +113,7 @@ function reset() {
       </div>
     </div>
 
-    <div v-if="allDone" class="done anim-pop">🎉 全部配对成功！小工人们各就各位！</div>
+    <div v-if="allDone" class="done anim-pop">🎉 全部配对成功！科学侦探大通关！</div>
     <div v-else class="foot">
       <span class="count">已配对 {{ state.matched.size }} / {{ block.pairs.length }}</span>
       <button class="retry" @click="reset()">↺ 重来</button>

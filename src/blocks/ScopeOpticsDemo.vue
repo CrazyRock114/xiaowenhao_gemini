@@ -1,82 +1,96 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import {
+  idealFocusKnobForDistance,
+  solveOptics,
+  type RedDotType,
+  type ReticlePlane,
+  type ScopeMode,
+  type TargetDistM,
+} from '../utils/opticsSolver'
 
 defineProps<{
   block: { title?: string; instruction?: string }
   issueId?: string
 }>()
 
-type ScopeMode = 'toy-tube' | 'galilean' | 'kepler-scope'
-type DistanceKey = 'near' | 'mid' | 'far'
-
 const mode = ref<ScopeMode>('kepler-scope')
-const mag = ref(4)
+const magnification = ref(4)
 const focusOffset = ref(0)
-const distance = ref<DistanceKey>('mid')
+const targetDistM = ref<TargetDistM>(50)
+const eyeOffsetX = ref(0)
+const eyeReliefMm = ref(85)
+const reticlePlane = ref<ReticlePlane>('FFP')
+const windageClicks = ref(0)
+const elevationClicks = ref(5)
+const redDotType = ref<RedDotType>('spherical')
+const handheld = ref(false)
 
-const effectiveMag = computed(() => (mode.value === 'toy-tube' ? 1 : mag.value))
-const fovDegrees = computed(() => {
-  if (mode.value === 'toy-tube') return 36
-  if (mode.value === 'galilean') return Math.max(4, Math.round(28 / effectiveMag.value))
-  return Math.max(3, Math.round(32 / effectiveMag.value))
-})
+// 平滑倍率关联手抖微振（带 raf 完整清理）
+const shakeX = ref(0)
+const shakeY = ref(0)
+let rafId: number | null = null
+let startTs = 0
 
-const blurPx = computed(() => {
-  if (mode.value === 'toy-tube') return 0
-  return Number((Math.abs(focusOffset.value) * 0.65).toFixed(1))
-})
-
-const focusStatus = computed(() => {
-  if (mode.value === 'toy-tube') return '空筒无镜片 · 无需调焦'
-  if (Math.abs(focusOffset.value) <= 1) return '✅ 清晰合焦（实像落在焦平面）'
-  return focusOffset.value < 0 ? '🌫️ 镜筒偏短 · 画面模糊' : '🌫️ 镜筒偏长 · 画面模糊'
-})
-
-const targetScale = computed(() => {
-  const base = distance.value === 'near' ? 0.62 : distance.value === 'mid' ? 0.42 : 0.28
-  return Number((base * Math.pow(effectiveMag.value, 0.72)).toFixed(2))
-})
-
-const shakeLabel = computed(() => {
-  if (effectiveMag.value <= 2) return '很稳（低倍宽视野）'
-  if (effectiveMag.value <= 5) return '轻微晃动（需要托稳）'
-  return '明显晃动（高倍窄视野，呼吸都会让靶子晃！）'
-})
-
-const modeInfo = computed(() => {
-  if (mode.value === 'toy-tube') {
-    return {
-      title: '① 玩具空筒十字线（光沿直线传播）',
-      badge: '1× 无放大 · 正立',
-      formula: '眼睛 → 十字线中心 → 目标（三点一线）',
-      summary:
-        'Cloud 生日礼物的玩具瞄准镜外观印着超酷的 1X/6X 刻度，但空筒模式没有放大镜片，靠的是「光沿直线传播」——让眼睛、十字线交点与软靶连成一条直线！',
-    }
+function tickShake(ts: number) {
+  if (!startTs) startTs = ts
+  const t = (ts - startTs) / 1000
+  if (handheld.value) {
+    const amp = sol.value.effectiveMag * 1.15
+    shakeX.value = Number((Math.sin(t * 3.1) * amp + Math.cos(t * 7.3) * amp * 0.35).toFixed(2))
+    shakeY.value = Number((Math.cos(t * 2.7) * amp + Math.sin(t * 6.4) * amp * 0.35).toFixed(2))
+  } else {
+    shakeX.value = 0
+    shakeY.value = 0
   }
-  if (mode.value === 'galilean') {
-    return {
-      title: '② 伽利略式（凸物镜 + 凹目镜）',
-      badge: `${effectiveMag.value}× 放大 · 直接正立`,
-      formula: `放大倍率 M = f₀ / |fₑ| ≈ ${effectiveMag.value}×`,
-      summary:
-        '平行光线经凸物镜向焦点 F 汇聚，但在还没交汇成倒像前，就被凹目镜重新发散成平行光送进眼睛——所以直接看到正立放大的虚像！缺点是高倍时视野特别窄。',
-    }
-  }
-  return {
-    title: '③ 光学瞄准镜（物镜 + 正像镜 + 十字分划线 + 目镜）',
-    badge: `${effectiveMag.value}× 放大 · 翻正立像`,
-    formula: `放大倍率 M = f₀ / fₑ ≈ ${effectiveMag.value}× · 视场角约 ${fovDegrees.value}°`,
-    summary:
-      '平行主光轴的光线经凸物镜折射必过焦点 F，过光心的光线方向不变，先成倒立实像；接着中间的「正像镜」把倒像翻转成正立实像，刚好落在十字分划面上，最后由目镜放大送入眼睛！',
+  rafId = requestAnimationFrame(tickShake)
+}
+
+onMounted(() => {
+  rafId = requestAnimationFrame(tickShake)
+})
+
+onBeforeUnmount(() => {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
   }
 })
+
+const sol = computed(() =>
+  solveOptics({
+    mode: mode.value,
+    magnification: magnification.value,
+    focusOffset: focusOffset.value,
+    targetDistM: targetDistM.value,
+    eyeOffsetX: eyeOffsetX.value,
+    eyeReliefMm: eyeReliefMm.value,
+    reticlePlane: reticlePlane.value,
+    windageClicks: windageClicks.value,
+    elevationClicks: elevationClicks.value,
+    redDotType: redDotType.value,
+  }),
+)
+
+function pointsToSvg(pts: { x: number; y: number }[]) {
+  return pts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ')
+}
+
+function autoFocus() {
+  focusOffset.value = idealFocusKnobForDistance(targetDistM.value)
+}
+
+function resetZero() {
+  windageClicks.value = 0
+  elevationClicks.value = targetDistM.value === 15 ? 2 : targetDistM.value === 50 ? 5 : 10
+}
 </script>
 
 <template>
   <section class="card scope-demo">
     <div class="demo-head">
-      <span class="demo-tag">🔭 互动光学实验室</span>
-      <h3 class="demo-title">{{ block.title || '瞄准镜光路与视野实验室' }}</h3>
+      <span class="demo-tag">🔭 参数化实时光学实验室</span>
+      <h3 class="demo-title">{{ block.title || '瞄准镜实时光路追迹与高真视野实验室' }}</h3>
       <p v-if="block.instruction" class="demo-inst">{{ block.instruction }}</p>
     </div>
 
@@ -84,6 +98,7 @@ const modeInfo = computed(() => {
       ⚠️ <strong>光学安全铁律</strong>：绝对不能用任何带镜片的瞄准镜或望远镜直视太阳（凸透镜聚光会瞬间灼伤视网膜）！玩玩具枪严禁对准人眼、面部或小动物，只对着软靶玩。
     </div>
 
+    <!-- 1. 四种结构模式切换 -->
     <div class="mode-row">
       <button type="button" class="mode-btn" :class="{ active: mode === 'toy-tube' }" @click="mode = 'toy-tube'">
         🎯 ① 玩具空筒十字线
@@ -92,188 +107,392 @@ const modeInfo = computed(() => {
         🔭 ② 伽利略式（凸+凹）
       </button>
       <button type="button" class="mode-btn" :class="{ active: mode === 'kepler-scope' }" @click="mode = 'kepler-scope'">
-        🔬 ③ 真光学瞄准镜（含正像镜）
+        🔬 ③ 开普勒变倍瞄准镜
+      </button>
+      <button type="button" class="mode-btn" :class="{ active: mode === 'red-dot' }" @click="mode = 'red-dot'">
+        🔴 ④ 1× 反射式红点镜
       </button>
     </div>
 
+    <!-- 红点镜子模式对比条 -->
+    <div v-if="mode === 'red-dot'" class="sub-toggle">
+      <span>红点镜片对比：</span>
+      <button
+        type="button"
+        class="mini-btn"
+        :class="{ active: redDotType === 'spherical' }"
+        @click="redDotType = 'spherical'"
+      >
+        ✅ 真球面镀膜分光镜（近轴低视差）
+      </button>
+      <button
+        type="button"
+        class="mini-btn"
+        :class="{ active: redDotType === 'flat-toy' }"
+        @click="redDotType = 'flat-toy'"
+      >
+        🧸 玩具平面塑料片（歪头剧烈跑偏）
+      </button>
+    </div>
+
+    <!-- FFP / SFP 切换条 -->
+    <div v-if="mode === 'kepler-scope'" class="sub-toggle">
+      <span>分划板位置：</span>
+      <button type="button" class="mini-btn" :class="{ active: reticlePlane === 'FFP' }" @click="reticlePlane = 'FFP'">
+        FFP 前置（刻度随倍率同比例放大）
+      </button>
+      <button type="button" class="mini-btn" :class="{ active: reticlePlane === 'SFP' }" @click="reticlePlane = 'SFP'">
+        SFP 后置（刻度恒定，标定倍率 6× 准确）
+      </button>
+    </div>
+
+    <!-- 2. 双视窗联动：实时光路追迹 SVG + 全矢量圆形靶场视野 -->
     <div class="dual-stage">
+      <!-- 左：实时薄透镜光路剖面 -->
       <div class="panel ray-panel">
         <div class="panel-bar">
-          <span class="p-title">📐 光学光路剖面图</span>
-          <span class="p-badge">{{ modeInfo.badge }}</span>
+          <span class="p-title">📐 实时光路追迹剖面</span>
+          <span class="p-badge">{{ sol.statusBadge }}</span>
         </div>
 
-        <svg viewBox="0 0 460 220" class="ray-svg" aria-label="瞄准镜光学光路示意图">
-          <rect x="4" y="4" width="452" height="212" rx="12" fill="#0f172a" />
-          <line x1="16" y1="110" x2="444" y2="110" stroke="#475569" stroke-width="1.2" stroke-dasharray="6 4" />
-          <text x="26" y="102" font-size="9.5" fill="#94a3b8">主光轴</text>
+        <svg viewBox="0 0 520 240" class="ray-svg" aria-label="参数化薄透镜实时光路追迹图">
+          <rect x="2" y="2" width="516" height="236" rx="12" fill="#0b1220" />
+          <!-- 镜筒半透明外壳剖面 -->
+          <rect
+            x="92"
+            y="44"
+            width="342"
+            height="152"
+            rx="16"
+            fill="rgba(148,163,184,0.08)"
+            stroke="#334155"
+            stroke-width="1.8"
+          />
+          <!-- 主光轴 -->
+          <line x1="16" :y1="sol.axisY" x2="504" :y2="sol.axisY" stroke="#475569" stroke-width="1.2" stroke-dasharray="6 4" />
 
-          <line x1="36" y1="110" x2="36" y2="62" stroke="#f59e0b" stroke-width="3" />
-          <polygon points="36,54 30,66 42,66" fill="#f59e0b" />
-          <text x="36" y="132" text-anchor="middle" font-size="10" fill="#fde68a" font-weight="700">远方气球靶</text>
+          <!-- 远方物点箭头 -->
+          <line x1="32" :y1="sol.axisY" x2="32" :y2="sol.axisY - 40" stroke="#f59e0b" stroke-width="3" />
+          <polygon :points="`32,${sol.axisY - 48} 26,${sol.axisY - 36} 38,${sol.axisY - 36}`" fill="#f59e0b" />
+          <text x="38" :y="sol.axisY + 20" text-anchor="middle" font-size="12" fill="#fde68a" font-weight="700">目标</text>
 
+          <!-- 模式 ① 玩具空筒 -->
           <template v-if="mode === 'toy-tube'">
-            <rect x="110" y="56" width="240" height="108" rx="8" fill="rgba(148,163,184,0.12)" stroke="#64748b" stroke-width="2" />
-            <line x1="36" y1="62" x2="398" y2="110" stroke="#38bdf8" stroke-width="2" />
-            <line x1="36" y1="110" x2="398" y2="110" stroke="#facc15" stroke-width="2" />
-            <line x1="230" y1="62" x2="230" y2="158" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
-            <circle cx="230" cy="110" r="5" fill="none" stroke="#ef4444" stroke-width="1.8" />
-            <text x="230" y="46" text-anchor="middle" font-size="10.5" fill="#fca5a5" font-weight="700">空筒十字准星（无透镜）</text>
-            <text x="230" y="185" text-anchor="middle" font-size="10.5" fill="#cbd5e1">光沿直线传播：目标 → 十字线 → 眼睛 三点一线</text>
+            <line :x1="sol.reticleX" y1="54" :x2="sol.reticleX" y2="186" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 3" />
+            <circle :cx="sol.reticleX" :cy="sol.axisY" r="5" fill="none" stroke="#ef4444" stroke-width="2" />
+            <text :x="sol.reticleX" y="34" text-anchor="middle" font-size="12" fill="#fca5a5" font-weight="700">空筒十字线</text>
           </template>
 
+          <!-- 模式 ② 伽利略式 -->
           <template v-else-if="mode === 'galilean'">
-            <path d="M 122 50 Q 134 110 122 170 Q 110 110 122 50 Z" fill="rgba(56,189,248,0.35)" stroke="#38bdf8" stroke-width="2" />
-            <text x="122" y="38" text-anchor="middle" font-size="10" fill="#7dd3fc" font-weight="700">凸物镜</text>
-            <path d="M 294 64 L 314 64 Q 305 110 314 156 L 294 156 Q 303 110 294 64 Z" fill="rgba(167,139,250,0.35)" stroke="#a78bfa" stroke-width="2" />
-            <text x="304" y="52" text-anchor="middle" font-size="10" fill="#c4b5fd" font-weight="700">凹目镜</text>
-            <circle cx="352" cy="110" r="3.5" fill="#f43f5e" />
-            <text x="352" y="128" text-anchor="middle" font-size="10" fill="#fda4af" font-weight="700">焦点 F</text>
-            <line x1="36" y1="74" x2="122" y2="74" stroke="#38bdf8" stroke-width="2" />
-            <line x1="122" y1="74" x2="304" y2="102" stroke="#38bdf8" stroke-width="2" />
-            <line x1="304" y1="102" x2="352" y2="110" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.6" />
-            <line x1="304" y1="102" x2="395" y2="102" stroke="#22d3ee" stroke-width="2" />
-            <line x1="36" y1="146" x2="122" y2="146" stroke="#38bdf8" stroke-width="2" />
-            <line x1="122" y1="146" x2="304" y2="118" stroke="#38bdf8" stroke-width="2" />
-            <line x1="304" y1="118" x2="352" y2="110" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.6" />
-            <line x1="304" y1="118" x2="395" y2="118" stroke="#22d3ee" stroke-width="2" />
-            <text x="216" y="196" text-anchor="middle" font-size="10" fill="#cbd5e1">光线未交错即被凹目镜拉平 → 直接看到正立放大虚像</text>
+            <path
+              :d="`M ${sol.objX} 54 Q ${sol.objX + 14} ${sol.axisY} ${sol.objX} 186 Q ${sol.objX - 14} ${sol.axisY} ${sol.objX} 54 Z`"
+              fill="rgba(56,189,248,0.3)"
+              stroke="#38bdf8"
+              stroke-width="2"
+            />
+            <text :x="sol.objX" y="34" text-anchor="middle" font-size="12" fill="#7dd3fc" font-weight="700">凸物镜</text>
+
+            <path
+              :d="`M ${sol.eyeLensX - 10} 66 L ${sol.eyeLensX + 10} 66 Q ${sol.eyeLensX + 2} ${sol.axisY} ${sol.eyeLensX + 10} 174 L ${sol.eyeLensX - 10} 174 Q ${sol.eyeLensX - 2} ${sol.axisY} ${sol.eyeLensX - 10} 66 Z`"
+              fill="rgba(167,139,250,0.32)"
+              stroke="#a78bfa"
+              stroke-width="2"
+            />
+            <text :x="sol.eyeLensX" y="34" text-anchor="middle" font-size="12" fill="#c4b5fd" font-weight="700">凹目镜</text>
+
+            <circle :cx="sol.f1X" :cy="sol.axisY" r="4" fill="#f43f5e" />
+            <text :x="sol.f1X" :y="sol.axisY + 20" text-anchor="middle" font-size="12" fill="#fda4af" font-weight="700">共焦点 F</text>
           </template>
 
+          <!-- 模式 ④ 1× 反射式红点镜 -->
+          <template v-else-if="mode === 'red-dot'">
+            <path
+              v-if="redDotType === 'spherical'"
+              d="M 284 62 Q 266 120 284 178"
+              fill="none"
+              stroke="#ef4444"
+              stroke-width="4"
+            />
+            <line v-else x1="275" y1="62" x2="275" y2="178" stroke="#f97316" stroke-width="4" />
+            <text x="275" y="34" text-anchor="middle" font-size="12" fill="#fca5a5" font-weight="700">
+              {{ redDotType === 'spherical' ? '球面半透分光镜' : '平面塑料片' }}
+            </text>
+            <circle cx="205" :cy="sol.axisY + 52" r="6" fill="#ef4444" />
+            <text x="205" :y="sol.axisY + 72" text-anchor="middle" font-size="12" fill="#fca5a5" font-weight="700">LED 红点源</text>
+          </template>
+
+          <!-- 模式 ③ 开普勒变倍光学瞄准镜 -->
           <template v-else>
-            <path d="M 102 48 Q 114 110 102 172 Q 90 110 102 48 Z" fill="rgba(56,189,248,0.35)" stroke="#38bdf8" stroke-width="2" />
-            <text x="102" y="36" text-anchor="middle" font-size="10" fill="#7dd3fc" font-weight="700">凸物镜</text>
+            <!-- 物镜 -->
+            <path
+              :d="`M ${sol.objX} 54 Q ${sol.objX + 13} ${sol.axisY} ${sol.objX} 186 Q ${sol.objX - 13} ${sol.axisY} ${sol.objX} 54 Z`"
+              fill="rgba(56,189,248,0.3)"
+              stroke="#38bdf8"
+              stroke-width="2"
+            />
+            <text :x="sol.objX" y="34" text-anchor="middle" font-size="12" fill="#7dd3fc" font-weight="700">物镜</text>
 
-            <circle cx="176" cy="110" r="3.5" fill="#f43f5e" />
-            <text x="176" y="96" text-anchor="middle" font-size="9.5" fill="#fda4af" font-weight="700">F₁</text>
-            <line x1="186" y1="110" x2="186" y2="142" stroke="#fb7185" stroke-width="2.5" />
-            <polygon points="186,149 181,139 191,139" fill="#fb7185" />
-            <text x="186" y="166" text-anchor="middle" font-size="9.5" fill="#fda4af">倒立实像</text>
+            <!-- 焦点 F1 -->
+            <circle :cx="sol.f1X" :cy="sol.axisY" r="3.5" fill="#f43f5e" />
+            <text :x="sol.f1X" :y="sol.axisY - 10" text-anchor="middle" font-size="12" fill="#fda4af" font-weight="700">F₁</text>
 
-            <path d="M 244 62 Q 254 110 244 158 Q 234 110 244 62 Z" fill="rgba(52,211,153,0.35)" stroke="#34d399" stroke-width="2" />
-            <text x="244" y="48" text-anchor="middle" font-size="10" fill="#6ee7b7" font-weight="700">正像镜</text>
+            <!-- 倒立第一实像 -->
+            <line :x1="sol.img1X" :y1="sol.axisY" :x2="sol.img1X" :y2="sol.img1TipY" stroke="#fb7185" stroke-width="2.6" />
+            <circle :cx="sol.img1X" :cy="sol.img1TipY" r="3.2" fill="#fb7185" />
 
-            <line x1="306" y1="64" x2="306" y2="156" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="3 3" />
-            <line x1="306" y1="110" x2="306" y2="76" stroke="#4ade80" stroke-width="2.5" />
-            <polygon points="306,69 301,79 311,79" fill="#4ade80" />
-            <text x="306" y="172" text-anchor="middle" font-size="9.5" fill="#86efac">翻正实像+十字线</text>
+            <!-- 滑动中段正像变倍组 -->
+            <path
+              :d="`M ${sol.erectorX} 64 Q ${sol.erectorX + 10} ${sol.axisY} ${sol.erectorX} 176 Q ${sol.erectorX - 10} ${sol.axisY} ${sol.erectorX} 64 Z`"
+              fill="rgba(52,211,153,0.32)"
+              stroke="#34d399"
+              stroke-width="2"
+            />
+            <text :x="sol.erectorX" y="34" text-anchor="middle" font-size="12" fill="#6ee7b7" font-weight="700">正像变倍组</text>
 
-            <path d="M 358 62 Q 368 110 358 158 Q 348 110 358 62 Z" fill="rgba(251,191,36,0.35)" stroke="#fbbf24" stroke-width="2" />
-            <text x="358" y="48" text-anchor="middle" font-size="10" fill="#fde68a" font-weight="700">凸目镜</text>
+            <!-- 固定分划板平面 -->
+            <line :x1="sol.reticleX" y1="62" :x2="sol.reticleX" y2="178" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text :x="sol.reticleX" y="212" text-anchor="middle" font-size="12" fill="#fca5a5" font-weight="700">分划板</text>
 
-            <line x1="36" y1="62" x2="102" y2="62" stroke="#38bdf8" stroke-width="2" />
-            <line x1="102" y1="62" x2="176" y2="110" stroke="#38bdf8" stroke-width="2" />
-            <line x1="176" y1="110" x2="186" y2="116" stroke="#38bdf8" stroke-width="1.8" />
-            <line x1="186" y1="116" x2="244" y2="146" stroke="#38bdf8" stroke-width="1.8" />
-            <line x1="244" y1="146" x2="306" y2="76" stroke="#34d399" stroke-width="2" />
-            <line x1="306" y1="76" x2="358" y2="88" stroke="#fbbf24" stroke-width="2" />
-            <line x1="358" y1="88" x2="396" y2="102" stroke="#fbbf24" stroke-width="2" />
+            <!-- 翻正后的正立第二实像 -->
+            <line :x1="sol.img2X" :y1="sol.axisY" :x2="sol.img2X" :y2="sol.img2TipY" stroke="#4ade80" stroke-width="2.6" />
+            <circle :cx="sol.img2X" :cy="sol.img2TipY" r="3.2" fill="#4ade80" />
 
-            <line x1="36" y1="62" x2="102" y2="110" stroke="#facc15" stroke-width="1.8" />
-            <line x1="102" y1="110" x2="186" y2="144" stroke="#facc15" stroke-width="1.8" />
-            <line x1="186" y1="144" x2="244" y2="110" stroke="#facc15" stroke-width="1.8" />
-            <line x1="244" y1="110" x2="306" y2="76" stroke="#4ade80" stroke-width="1.8" />
-
-            <text x="220" y="200" text-anchor="middle" font-size="9.5" fill="#cbd5e1">蓝线平行入射必过焦点 F₁ · 黄线过光心直行不变 → 正像镜翻正后由目镜放大</text>
+            <!-- 目镜 -->
+            <path
+              :d="`M ${sol.eyeLensX} 64 Q ${sol.eyeLensX + 10} ${sol.axisY} ${sol.eyeLensX} 176 Q ${sol.eyeLensX - 10} ${sol.axisY} ${sol.eyeLensX} 64 Z`"
+              fill="rgba(251,191,36,0.32)"
+              stroke="#fbbf24"
+              stroke-width="2"
+            />
+            <text :x="sol.eyeLensX" y="34" text-anchor="middle" font-size="12" fill="#fde68a" font-weight="700">目镜</text>
           </template>
 
-          <g transform="translate(414, 110)">
-            <ellipse cx="0" cy="0" rx="14" ry="9" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+          <!-- 实时追迹出的全部特征光线 -->
+          <polyline
+            v-for="r in sol.rays"
+            :key="r.id"
+            :points="pointsToSvg(r.points)"
+            fill="none"
+            :stroke="r.color"
+            stroke-width="2"
+            :stroke-dasharray="r.dashed ? '6 4' : undefined"
+            opacity="0.92"
+          />
+
+          <!-- 人眼（随眼位偏心微移） -->
+          <g :transform="`translate(${sol.eyeX}, ${sol.axisY + eyeOffsetX * 1.1})`">
+            <ellipse cx="0" cy="0" rx="15" ry="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.6" />
             <circle cx="-4" cy="0" r="5" fill="#1e293b" />
             <circle cx="-6" cy="-2" r="1.6" fill="#fff" />
-            <text x="0" y="22" text-anchor="middle" font-size="10" fill="#e2e8f0" font-weight="700">眼睛</text>
+            <text x="0" y="26" text-anchor="middle" font-size="12" fill="#e2e8f0" font-weight="700">眼睛</text>
           </g>
         </svg>
+
+        <div class="ray-legend">
+          <span><i class="sw" style="background: #38bdf8" />平行入射必过焦点</span>
+          <span><i class="sw dash" style="border-color: #facc15" />过光心直行零折弯</span>
+          <span><i class="sw dash" style="border-color: #4ade80" />过前焦点平行折射</span>
+        </div>
       </div>
 
+      <!-- 右：高真全矢量靶场圆形视野 -->
       <div class="panel view-panel">
         <div class="panel-bar">
-          <span class="p-title">🎯 模拟瞄准镜圆形视野</span>
-          <span class="p-badge">FOV ≈ {{ fovDegrees }}°</span>
+          <span class="p-title">🎯 模拟光学圆形视野</span>
+          <span class="p-badge">FOV ≈ {{ sol.fovDeg }}°</span>
         </div>
 
         <div class="eyepiece-shell">
-          <div class="scope-circle">
-            <div
-              class="scene-layer"
-              :style="{
-                transform: `scale(${targetScale})`,
-                filter: blurPx > 0 ? `blur(${blurPx}px)` : 'none',
-              }"
-            >
-              <div class="sky-bg" />
-              <div class="ground-bg" />
-              <span class="tree left-tree">🌲</span>
-              <span class="tree right-tree">🌳</span>
-              <div class="target-balloon" aria-label="生日气球软靶">
-                <div class="balloon-body">🎂</div>
-                <div class="balloon-ring" />
-                <div class="balloon-string" />
-              </div>
-            </div>
+          <div class="scope-circle" :style="{ filter: `brightness(${sol.brightness})` }">
+            <!-- 固定填满圆形视野的独立蓝天草地（1× 绝不缩成小方块！） -->
+            <svg viewBox="0 0 220 220" class="fov-svg" aria-label="瞄准镜模拟矢量靶场视野">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#dbeafe" />
+                </linearGradient>
+                <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#86efac" />
+                  <stop offset="100%" stop-color="#22c55e" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="220" height="114" fill="url(#skyGrad)" />
+              <rect x="0" y="114" width="220" height="106" fill="url(#grassGrad)" />
+              <line x1="0" y1="114" x2="220" y2="114" stroke="#16a34a" stroke-width="1" opacity="0.5" />
 
-            <svg viewBox="0 0 200 200" class="reticle-svg" aria-hidden="true">
-              <line x1="100" y1="8" x2="100" y2="192" stroke="rgba(15,23,42,0.85)" stroke-width="1.3" />
-              <line x1="8" y1="100" x2="192" y2="100" stroke="rgba(15,23,42,0.85)" stroke-width="1.3" />
-              <line x1="94" y1="70" x2="106" y2="70" stroke="rgba(15,23,42,0.85)" stroke-width="1.2" />
-              <line x1="94" y1="130" x2="106" y2="130" stroke="rgba(15,23,42,0.85)" stroke-width="1.2" />
-              <line x1="70" y1="94" x2="70" y2="106" stroke="rgba(15,23,42,0.85)" stroke-width="1.2" />
-              <line x1="130" y1="94" x2="130" y2="106" stroke="rgba(15,23,42,0.85)" stroke-width="1.2" />
-              <circle cx="100" cy="100" r="2.6" fill="#ef4444" />
+              <!-- 随倍率、距离、视差、手抖精确变换的矢量靶场层 -->
+              <g
+                :transform="`translate(${110 + sol.parallaxShiftPx + shakeX}, ${110 + shakeY}) scale(${sol.targetScale})`"
+                :style="{ filter: sol.blurPx > 0 ? `blur(${sol.blurPx}px)` : 'none' }"
+              >
+                <!-- 左右参照松树（高倍时真实跑出视野边界） -->
+                <g transform="translate(-76, 4)">
+                  <rect x="-3" y="2" width="6" height="14" fill="#78350f" />
+                  <polygon points="0,-28 -16,4 16,4" fill="#15803d" />
+                  <polygon points="0,-18 -13,2 13,2" fill="#166534" />
+                </g>
+                <g transform="translate(76, 4)">
+                  <rect x="-3" y="2" width="6" height="14" fill="#78350f" />
+                  <polygon points="0,-26 -15,4 15,4" fill="#15803d" />
+                </g>
+
+                <!-- 靶架与同心十环矢量软靶（直径代表 30cm） -->
+                <rect x="-2" y="16" width="4" height="22" fill="#64748b" />
+                <circle cx="0" cy="0" r="22" fill="#fff" stroke="#334155" stroke-width="1.2" />
+                <circle cx="0" cy="0" r="16" fill="#38bdf8" />
+                <circle cx="0" cy="0" r="10" fill="#facc15" />
+                <circle cx="0" cy="0" r="4.5" fill="#ef4444" />
+                <circle cx="0" cy="0" r="1.5" fill="#fff" />
+
+                <!-- 测距标尺杆（旁标 30cm） -->
+                <line x1="28" y1="-22" x2="28" y2="22" stroke="#1e293b" stroke-width="1.2" />
+                <line x1="25" y1="-22" x2="31" y2="-22" stroke="#1e293b" stroke-width="1.2" />
+                <line x1="25" y1="22" x2="31" y2="22" stroke="#1e293b" stroke-width="1.2" />
+                <text x="33" y="4" font-size="7" fill="#0f172a" font-weight="700">30cm</text>
+
+                <!-- 模拟软弹落点 POI（随 UP/DN & R/L 归零移动） -->
+                <circle
+                  v-if="mode === 'kepler-scope'"
+                  :cx="sol.poiX / Math.max(0.4, sol.targetScale)"
+                  :cy="sol.poiY / Math.max(0.4, sol.targetScale)"
+                  r="2.4"
+                  fill="#0f172a"
+                  stroke="#fef08a"
+                  stroke-width="1"
+                />
+              </g>
+
+              <!-- 分划线层（伽利略式无内部焦平面故隐藏分划线！） -->
+              <g v-if="mode === 'kepler-scope'" :transform="`translate(110, 110) scale(${sol.reticleScale})`">
+                <line x1="0" y1="-108" x2="0" y2="108" stroke="rgba(15,23,42,0.88)" stroke-width="1.1" />
+                <line x1="-108" y1="0" x2="108" y2="0" stroke="rgba(15,23,42,0.88)" stroke-width="1.1" />
+                <!-- 密位刻度 (MRAD) -->
+                <template v-for="k in [-45, -30, -15, 15, 30, 45]" :key="k">
+                  <line :x1="k" y1="-4" :x2="k" y2="4" stroke="#0f172a" stroke-width="1" />
+                  <line x1="-4" :y1="k" x2="4" :y2="k" stroke="#0f172a" stroke-width="1" />
+                </template>
+                <circle cx="0" cy="0" r="2" fill="#ef4444" />
+              </g>
+
+              <g v-else-if="mode === 'toy-tube'" transform="translate(110, 110)">
+                <line x1="0" y1="-108" x2="0" y2="108" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="-108" y1="0" x2="108" y2="0" stroke="#0f172a" stroke-width="1.8" />
+                <circle cx="0" cy="0" r="7" fill="none" stroke="#ef4444" stroke-width="1.6" />
+              </g>
+
+              <g v-else-if="mode === 'red-dot'" transform="translate(110, 110)">
+                <circle cx="0" cy="0" r="4" fill="#ef4444" opacity="0.92" />
+                <circle cx="0" cy="0" r="14" fill="none" stroke="#ef4444" stroke-width="1.1" opacity="0.55" />
+              </g>
             </svg>
 
-            <span class="hud-mag">{{ effectiveMag }}×</span>
+            <!-- 眼距偏移黑月牙阴影 (Scope Shadow) -->
+            <div
+              v-if="sol.shadowInsetPct > 0"
+              class="scope-shadow"
+              :style="{
+                boxShadow: `inset ${sol.shadowOffsetX}px 0 ${Math.round(sol.shadowInsetPct * 1.4)}px ${Math.round(sol.shadowInsetPct * 0.95)}px rgba(2, 6, 23, 0.94)`,
+              }"
+            />
           </div>
         </div>
 
-        <div class="view-stats">
-          <div>🔍 <strong>调焦状态</strong>：{{ focusStatus }}</div>
-          <div>✋ <strong>手抖体感</strong>：{{ shakeLabel }}</div>
+        <!-- 移出圆形裁切区的外部 HUD 仪表条（绝不被切！） -->
+        <div class="hud-strip">
+          <span>倍率 <strong>{{ sol.effectiveMag }}×</strong></span>
+          <span>出瞳 <strong>{{ sol.exitPupilMm }} mm</strong></span>
+          <span>亮度 <strong>{{ Math.round(sol.brightness * 100) }}%</strong></span>
+          <span>视差偏移 <strong>{{ Math.abs(sol.parallaxShiftPx) }} px</strong></span>
         </div>
       </div>
     </div>
 
+    <!-- 3. 强因果光学控制面板 -->
     <div class="controls-grid">
       <div class="ctrl-card">
         <div class="ctrl-top">
-          <span>🔭 放大倍率（物镜焦距比）</span>
-          <strong>{{ effectiveMag }}×</strong>
+          <span>🔭 放大倍率</span>
+          <strong>{{ sol.effectiveMag }}×</strong>
         </div>
-        <input v-model.number="mag" type="range" min="1" max="8" step="1" :disabled="mode === 'toy-tube'" />
-        <small>
-          {{ mode === 'toy-tube' ? '玩具空筒模式无透镜，倍率固定为 1×' : '拉高倍率：气球变大，但两侧大树跑出视野（FOV 变窄）！' }}
-        </small>
+        <input
+          v-model.number="magnification"
+          type="range"
+          min="1"
+          max="8"
+          step="1"
+          :disabled="mode === 'toy-tube' || mode === 'red-dot'"
+        />
+        <small>观察高倍时两侧松树跑出视野，且出瞳缩小使画面连续柔和变暗。</small>
       </div>
 
       <div class="ctrl-card">
         <div class="ctrl-top">
-          <span>🎛️ 调焦旋钮</span>
-          <strong>{{ focusOffset === 0 ? '精准合焦 (0)' : focusOffset > 0 ? `+${focusOffset}` : focusOffset }}</strong>
+          <span>🎛️ 侧调焦旋钮</span>
+          <strong>{{ focusOffset }} <button v-if="mode === 'kepler-scope'" type="button" class="link-btn" @click="autoFocus">自动合焦</button></strong>
         </div>
-        <input v-model.number="focusOffset" type="range" min="-10" max="10" step="1" :disabled="mode === 'toy-tube'" />
-        <small>旋动调焦环，让实像准确落到十字分划面上画面最清晰。</small>
+        <input
+          v-model.number="focusOffset"
+          type="range"
+          min="-8"
+          max="8"
+          step="1"
+          :disabled="mode === 'toy-tube' || mode === 'red-dot'"
+        />
+        <small>推动实像与分划板对齐（合焦值 {{ sol.idealFocusForDist }}），消除模糊与视差！</small>
       </div>
 
       <div class="ctrl-card">
         <div class="ctrl-top">
-          <span>📏 目标气球远近</span>
-          <strong>{{ distance === 'near' ? '近处 15m' : distance === 'mid' ? '中距 50m' : '远处 120m' }}</strong>
+          <span>👀 眼位偏心（歪头测视差）</span>
+          <strong>{{ eyeOffsetX }} mm</strong>
+        </div>
+        <input v-model.number="eyeOffsetX" type="range" min="-10" max="10" step="1" />
+        <small>左右歪头：未合焦或玩具平面红点时靶心会剧烈相对漂移！</small>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span>📏 目标距离</span>
+          <strong>{{ targetDistM }} m</strong>
         </div>
         <div class="dist-row">
-          <button type="button" class="mini-btn" :class="{ active: distance === 'near' }" @click="distance = 'near'">近 15m</button>
-          <button type="button" class="mini-btn" :class="{ active: distance === 'mid' }" @click="distance = 'mid'">中 50m</button>
-          <button type="button" class="mini-btn" :class="{ active: distance === 'far' }" @click="distance = 'far'">远 120m</button>
+          <button type="button" class="mini-btn" :class="{ active: targetDistM === 15 }" @click="targetDistM = 15">15m</button>
+          <button type="button" class="mini-btn" :class="{ active: targetDistM === 50 }" @click="targetDistM = 50">50m</button>
+          <button type="button" class="mini-btn" :class="{ active: targetDistM === 120 }" @click="targetDistM = 120">120m</button>
+          <button type="button" class="mini-btn" :class="{ active: handheld }" @click="handheld = !handheld">
+            {{ handheld ? '✋ 手持抖动：开' : '🧱 依托稳定' }}
+          </button>
         </div>
-        <small>目标越远视角越小，越需要较高倍率放大。</small>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span>📐 眼距 Eye Relief（最佳 85mm）</span>
+          <strong>{{ eyeReliefMm }} mm</strong>
+        </div>
+        <input v-model.number="eyeReliefMm" type="range" min="45" max="125" step="5" />
+        <small>离目镜太近或太远，视野边缘会出现真实「黑月牙」暗角！</small>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-top">
+          <span>🎯 归零旋钮（0.1 MRAD）</span>
+          <button type="button" class="link-btn" @click="resetZero">归零对齐</button>
+        </div>
+        <div class="zero-row">
+          <label>R/L {{ windageClicks }}<input v-model.number="windageClicks" type="range" min="-10" max="10" step="1" /></label>
+          <label>UP/DN {{ elevationClicks }}<input v-model.number="elevationClicks" type="range" min="-10" max="10" step="1" /></label>
+        </div>
       </div>
     </div>
 
     <div class="summary-box">
       <div class="sum-head">
-        <strong>{{ modeInfo.title }}</strong>
-        <code class="sum-formula">{{ modeInfo.formula }}</code>
+        <strong>当前光学解算</strong>
+        <code class="sum-formula">{{ sol.formulaText }}</code>
       </div>
-      <p class="sum-text">{{ modeInfo.summary }}</p>
+      <p class="sum-text">{{ sol.physicsNote }}</p>
     </div>
   </section>
 </template>
@@ -325,7 +544,7 @@ const modeInfo = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .mode-btn {
@@ -345,11 +564,22 @@ const modeInfo = computed(() => {
   color: var(--brand-deep);
 }
 
+.sub-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
 .dual-stage {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1.38fr 1fr;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .panel {
@@ -367,6 +597,7 @@ const modeInfo = computed(() => {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .p-title {
@@ -390,119 +621,74 @@ const modeInfo = computed(() => {
   display: block;
 }
 
+.ray-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.sw {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.sw.dash {
+  height: 0;
+  border-top: 2.5px dashed;
+}
+
 .eyepiece-shell {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #0f172a;
+  background: #0b1220;
   border-radius: 12px;
   padding: 12px;
 }
 
 .scope-circle {
   position: relative;
-  width: 176px;
-  height: 176px;
+  width: 196px;
+  height: 196px;
   border-radius: 50%;
   overflow: hidden;
   border: 5px solid #334155;
-  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55);
-  background: #bae6fd;
+  transition: filter 0.15s ease;
 }
 
-.scene-layer {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.25s ease, filter 0.2s ease;
-}
-
-.sky-bg {
-  position: absolute;
-  inset: 0 0 42% 0;
-  background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 100%);
-}
-
-.ground-bg {
-  position: absolute;
-  inset: 58% 0 0 0;
-  background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
-}
-
-.tree {
-  position: absolute;
-  top: 42%;
-  font-size: 26px;
-  user-select: none;
-}
-
-.left-tree { left: 10%; }
-.right-tree { right: 10%; }
-
-.target-balloon {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.balloon-body {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fef08a, #f97316);
-  border: 2px solid #ea580c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-}
-
-.balloon-ring {
-  width: 8px;
-  height: 4px;
-  background: #c2410c;
-  border-radius: 2px;
-}
-
-.balloon-string {
-  width: 1.5px;
-  height: 22px;
-  background: #475569;
-}
-
-.reticle-svg {
-  position: absolute;
-  inset: 0;
+.fov-svg {
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  z-index: 3;
+  display: block;
 }
 
-.hud-mag {
+.scope-shadow {
   position: absolute;
-  bottom: 8px;
-  right: 12px;
-  z-index: 4;
-  font-size: 11px;
-  font-weight: 800;
-  color: #fff;
-  background: rgba(15, 23, 42, 0.72);
-  padding: 1px 6px;
-  border-radius: 999px;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
 }
 
-.view-stats {
-  font-size: 12px;
-  color: var(--ink-soft);
+.hud-strip {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.hud-strip strong {
+  color: #0f172a;
 }
 
 .controls-grid {
@@ -525,6 +711,8 @@ const modeInfo = computed(() => {
 .ctrl-top {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 6px;
   font-size: 12.5px;
   color: var(--ink);
 }
@@ -548,8 +736,16 @@ const modeInfo = computed(() => {
   flex-wrap: wrap;
 }
 
+.zero-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
 .mini-btn {
-  padding: 5px 9px;
+  padding: 4px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -562,6 +758,14 @@ const modeInfo = computed(() => {
   background: var(--brand-soft);
   border-color: var(--brand-deep);
   color: var(--brand-deep);
+}
+
+.link-btn {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--brand-deep);
+  text-decoration: underline;
+  margin-left: 4px;
 }
 
 .summary-box {
@@ -597,7 +801,7 @@ const modeInfo = computed(() => {
   line-height: 1.58;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 820px) {
   .dual-stage,
   .controls-grid {
     grid-template-columns: 1fr;

@@ -52,7 +52,7 @@ function finish() {
     <div class="scroll-bar" :style="{ width: `${scrollPct}%` }" />
 
     <div class="container">
-      <template v-for="(block, i) in issue.blocks" :key="block.id">
+      <template v-for="(block, i) in issue.blocks" :key="`${issue.id}:${block.id}`">
         <BlockHero v-if="block.type === 'hero'" :issue="issue" />
         <BlockOpenQuestion v-else-if="block.type === 'open-question'" :block="block" :issue-id="issue.id" class="mt" />
         <component
@@ -65,6 +65,7 @@ function finish() {
         <div v-if="i === 0" class="hero-gap" />
         <ParentGuideDrawer
           v-if="i === 0 && issue.parentGuide"
+          :key="`pg:${issue.id}`"
           :guide="issue.parentGuide"
           :parent-mode="parentMode"
           class="mt"

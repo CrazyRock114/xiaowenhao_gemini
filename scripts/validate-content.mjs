@@ -226,6 +226,42 @@ if (!existsSync(j20DemoPath)) {
   }
 }
 
+// ---------- 第 7 期光学实时引擎、富文本零泄漏与串期文案防复发断言 ----------
+const opticsSolverPath = join(root, 'src/utils/opticsSolver.ts')
+if (!existsSync(opticsSolverPath)) {
+  fail('缺少第 7 期参数化光学求解内核: src/utils/opticsSolver.ts')
+}
+
+const scopeDemoPath = join(root, 'src/blocks/ScopeOpticsDemo.vue')
+if (!existsSync(scopeDemoPath)) {
+  fail('缺少第 7 期光学实验室组件: src/blocks/ScopeOpticsDemo.vue')
+} else {
+  const scopeSrc = readFileSync(scopeDemoPath, 'utf8')
+  for (const token of ['FFP', 'SFP', 'eyeOffset', 'red-dot']) {
+    if (!scopeSrc.includes(token)) {
+      fail(`src/blocks/ScopeOpticsDemo.vue 缺少核心光学特性标识: ${token}`)
+    }
+  }
+}
+
+const matchPath = join(root, 'src/blocks/BlockMatch.vue')
+if (existsSync(matchPath)) {
+  const matchSrc = readFileSync(matchPath, 'utf8')
+  if (matchSrc.includes('小工人们')) {
+    fail('src/blocks/BlockMatch.vue 仍残留生物期专属文案「小工人们」')
+  }
+}
+
+for (const slug of ['007-toy-scope-optics', '008-j20-aerodynamics']) {
+  const p = join(root, 'content/issues', slug, 'index.json')
+  if (existsSync(p)) {
+    const raw = readFileSync(p, 'utf8')
+    if (/\$[A-Za-z0-9_\\]/.test(raw)) {
+      fail(`${slug}/index.json 存在裸露 LaTeX 美元符源码泄漏（请改为 Unicode 排印）`)
+    }
+  }
+}
+
 // ---------- 输出 ----------
 if (problems.length) {
   console.error(`\n❌ 内容校验未通过（${problems.length} 个问题）:\n`)

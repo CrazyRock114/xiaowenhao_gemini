@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Block } from '../types'
 
 const props = defineProps<{ block: Extract<Block, { type: 'sort' }> }>()
@@ -24,6 +24,13 @@ const items = computed(() =>
 
 const order = ref<number[]>([])
 const checked = ref(false)
+watch(
+  () => props.block,
+  () => {
+    order.value = []
+    checked.value = false
+  },
+)
 const allRight = computed(() => order.value.length === props.block.items.length && order.value.every((v, i) => v === i))
 const hasWrong = computed(() => checked.value && !allRight.value)
 

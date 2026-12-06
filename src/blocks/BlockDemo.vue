@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import FermentationDemo from './FermentationDemo.vue'
 import BrainExplorerDemo from './BrainExplorerDemo.vue'
 import ImmuneDefenseDemo from './ImmuneDefenseDemo.vue'
 import ElectrolyzedWaterDemo from './ElectrolyzedWaterDemo.vue'
 import AmmoniaDiffusionDemo from './AmmoniaDiffusionDemo.vue'
-import ScopeOpticsDemo from './ScopeOpticsDemo.vue'
-import J20Aero3DDemo from './J20Aero3DDemo.vue'
+
+const ScopeOpticsDemo = defineAsyncComponent(() => import('./ScopeOpticsDemo.vue'))
+const J20Aero3DDemo = defineAsyncComponent(() => import('./J20Aero3DDemo.vue'))
 
 const props = defineProps<{
   block: any

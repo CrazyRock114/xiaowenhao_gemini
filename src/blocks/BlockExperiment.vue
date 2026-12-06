@@ -66,14 +66,14 @@ const doneSteps = computed(() => exp.value.steps.length)
     <div class="safety">
       <h4 class="label">⚠️ 安全提示</h4>
       <ul>
-        <li v-for="(s, i) in block.safety" :key="i">{{ s }}</li>
+        <li v-for="(s, i) in block.safety" :key="i"><RichText :text="s" /></li>
       </ul>
     </div>
 
     <div class="section">
       <h4 class="label">👀 观察任务</h4>
       <ul class="observe">
-        <li v-for="(o, i) in block.observe" :key="i">{{ o }}</li>
+        <li v-for="(o, i) in block.observe" :key="i"><RichText :text="o" /></li>
       </ul>
     </div>
 

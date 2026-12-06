@@ -77,6 +77,34 @@ const qaBridge = computed(() => {
       url: 'https://sky.igcse.xyz',
     }
   }
+  if (q.includes('瞄准镜') || q.includes('透镜') || q.includes('拉近') || q.includes('上下颠倒') || q.includes('放大倍数')) {
+    return {
+      badge: '⚛️ 0625 透镜光路专场',
+      title: '剑桥 0625 薄凸透镜成像、焦点与角放大率专题',
+      url: 'https://www.igcse.xyz/lesson/0625/3-2-lenses',
+    }
+  }
+  if (q.includes('十字线') || q.includes('红点') || q.includes('折射')) {
+    return {
+      badge: '⚛️ 0625 光的反射与折射',
+      title: '剑桥 0625 光的直线传播、折射定律与全内反射',
+      url: 'https://www.igcse.xyz/lesson/0625/3-2-2-refraction',
+    }
+  }
+  if (q.includes('鸭翼') || q.includes('抬头') || q.includes('翻滚') || q.includes('转弯')) {
+    return {
+      badge: '⚛️ 0625 力与转动力矩',
+      title: '剑桥 0625 杠杆力臂与三轴转动力矩平衡专题',
+      url: 'https://www.igcse.xyz/lesson/0625/1-5-2-moments',
+    }
+  }
+  if (q.includes('起飞') || q.includes('降落') || q.includes('减速') || q.includes('涡流')) {
+    return {
+      badge: '⚛️ 0625 力与空气阻力',
+      title: '剑桥 0625 升力、推力、阻力与牛顿运动定律',
+      url: 'https://www.igcse.xyz/lesson/0625/1-5-forces',
+    }
+  }
   if (q.includes('醋') || q.includes('酸')) {
     return {
       badge: '🧪 0620 化学氧化',

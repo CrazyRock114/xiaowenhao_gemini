@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import type { Block, QuizQuestion } from '../types'
 import { useKidsStore } from '../stores/kids'
 
@@ -34,13 +34,18 @@ interface QState {
 }
 
 const states = reactive<Record<string, QState>>({})
-for (const q of props.block.questions) {
-  const perKid: Record<string, KidState> = {}
-  for (const id of answererIds.value) {
-    perKid[id] = { picked: null, correct: kids.hasQuizAnswerFor(id, props.issueId, q.id), starEarned: false }
+function rebuildStates() {
+  for (const k of Object.keys(states)) delete states[k]
+  for (const q of props.block.questions) {
+    const perKid: Record<string, KidState> = {}
+    for (const id of answererIds.value) {
+      perKid[id] = { picked: null, correct: kids.hasQuizAnswerFor(id, props.issueId, q.id), starEarned: false }
+    }
+    states[q.id] = { kids: perKid, shaking: false }
   }
-  states[q.id] = { kids: perKid, shaking: false }
 }
+rebuildStates()
+watch([() => props.issueId, () => props.block], rebuildStates)
 
 /** 当前轮到谁：第一个还没答对的人（一起学自动轮流） */
 function currentTurn(q: QState): string | null {
